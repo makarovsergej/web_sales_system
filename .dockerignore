@@ -1,0 +1,11 @@
+*
+!requirements*.txt
+!manage.py
+!check_inventory.py
+!config/
+!desk/
+**/__pycache__/
+**/*.py[cod]
+**/*.sqlite3*
+**/.session-key
+**/.env*

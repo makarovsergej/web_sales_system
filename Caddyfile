@@ -1,0 +1,23 @@
+{
+	default_sni {$SALES_HOST}
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://{$SALES_HOST} {
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+		}
+	}
+	encode zstd gzip
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+	handle {
+		reverse_proxy web:8000
+	}
+}

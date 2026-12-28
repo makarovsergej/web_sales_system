@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import path
 from django.contrib.staticfiles.views import serve
 from desk import views as v
@@ -9,5 +10,7 @@ urlpatterns=[
     path("orders/<int:pk>/edit/",v.edit_order,name="edit"),path("orders/<int:pk>/action/",v.act,name="act"),
     path("clients/",v.clients,name="clients"),path("stock/",v.catalog,name="catalog"),
     path("stock/new/",v.product,name="product_add"),path("stock/<int:pk>/",v.product,name="product"),
-    path("roles/",v.roles,name="roles"),path("static/<path:path>",serve,{"insecure":True})
+    path("roles/",v.roles,name="roles"),
 ]
+if not settings.SALES_HOST:
+    urlpatterns.append(path("static/<path:path>",serve,{"insecure":True}))

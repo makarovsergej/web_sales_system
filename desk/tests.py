@@ -1,11 +1,35 @@
 from concurrent.futures import ThreadPoolExecutor
+from io import StringIO
 from threading import Barrier
 from unittest.mock import patch
 from django.contrib.auth.models import User,Group
+from django.core.management import call_command, CommandError
 from django.db import connections
-from django.test import TransactionTestCase, Client as Web
+from django.test import TestCase, TransactionTestCase, Client as Web, override_settings
 from .models import Order,Client,Product,Event
 from .services import MANAGER,STORE,ADMIN,S,reserved,transition,save_order
+
+
+@override_settings(SALES_HOST="192.0.2.1")
+class ServerDemoTests(TestCase):
+    def test_server_rejects_shared_password(self):
+        with self.assertRaises(CommandError):
+            call_command("demo")
+        self.assertFalse(User.objects.exists())
+
+    def test_generated_credentials_work_and_are_not_repeated(self):
+        first = StringIO()
+        call_command("demo", "--random-passwords", stdout=first)
+        credentials = dict(line.split() for line in first.getvalue().splitlines())
+        self.assertEqual(set(credentials), {"manager", "manager2", "store", "admin"})
+        self.assertEqual(len(set(credentials.values())), 4)
+        second = StringIO()
+        call_command("demo", "--random-passwords", stdout=second)
+        self.assertEqual(second.getvalue(), "")
+        for username, password in credentials.items():
+            self.assertTrue(User.objects.get(username=username).check_password(password))
+        self.assertEqual(Order.objects.count(), 4)
+
 
 class SalesAcceptance(TransactionTestCase):
     def setUp(self):
