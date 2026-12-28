@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Клиенты</h1>
+<div class="panel">
+  <section>
+    <form class="row">
+      <input name="q" value="{{ q }}" placeholder="Название клиента" aria-label="Поиск по названию">
+      <button>Найти</button>
+    </form>
+    <table>
+      <thead><tr><th>Название</th><th>Телефон</th><th>Электронная почта</th></tr></thead>
+      <tbody>
+      {% for c in rows %}
+        <tr><td>{{ c.name }}</td><td>{{ c.phone|default:"–" }}</td><td>{{ c.email|default:"–" }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">Совпадений нет.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="vertical">
+    <h2>Добавить клиента</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button>Сохранить</button></form>
+  </section>
+</div>
+{% endblock %}

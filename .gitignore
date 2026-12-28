@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local Django settings and data
+.session-key
+*.sqlite3
+*.sqlite3-*
+.env
+.env.*
+!.env.example
